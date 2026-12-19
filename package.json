@@ -1,0 +1,7 @@
+{
+  "name": "raga-lab",
+  "version": "0.1.0",
+  "description": "Carnatic raga learning tool: hear, sing, compare.",
+  "private": true,
+  "scripts": { "start": "npx serve . -l 5173" }
+}

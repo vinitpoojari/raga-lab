@@ -1,0 +1,17 @@
+// Compare tab: note overlap and route between ragas.
+// ---------- COMPARE ----------
+function compare(){const A=cur;if(!cmpB)cmpB=parentOf(A)||ragas.find(r=>r.name=="Dheerasankarabharanam")||ragas[0];if(cmpB==A)cmpB=ragas[28];const Bq=cmpB;
+ const opt=s=>ragas.map(r=>`<option value=${r.id} ${r==s?"selected":""}>${r.name}</option>`).join("");
+ const add=[...A.ps].filter(p=>!Bq.ps.has(p)),rem=[...Bq.ps].filter(p=>!A.ps.has(p)),both=[...A.ps].filter(p=>Bq.ps.has(p));
+ const sim=ragas.filter(x=>x!=A).map(x=>[x,jac(A,x)]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ $("compare").innerHTML=`<h2>Compare</h2><div class=meta>Start from a raga you know and see what changes.</div>
+ <div class=row><label>Learning <select id=ca>${opt(A)}</select></label><label>Known <select id=cb>${opt(Bq)}</select></label><button id=cp>Hear both</button></div>
+ <table><tr>${PL.map(x=>`<th>${x}</th>`).join("")}</tr>
+ ${[[A,"learning"],[Bq,"known"]].map(([r,l])=>`<tr>${PL.map((_,p)=>`<td class="${r.ps.has(p)?"u":""} ${r.ps.has(p)&&(r==A?Bq:A).ps.has(p)?"both":""}">${r.ps.has(p)?pname(r,p):""}</td>`).join("")}</tr>`).join("")}</table>
+ <div class=meta>Top row: ${A.name} (learning). Bottom row: ${Bq.name} (known). Amber = shared pitch, teal = only in one. Overlap ${Math.round(jac(A,Bq)*100)}%.</div>
+ <div class=box><b>Route from ${Bq.name} to ${A.name}:</b> keep ${both.map(p=>pname(A,p)).join(", ")}. ${add.length?`Add <b>${add.map(p=>pname(A,p)).join(", ")}</b>. `:""}${rem.length?`Drop <b>${rem.map(p=>pname(Bq,p)).join(", ")}</b>. `:""}${!add.length&&!rem.length?"Same note set: the difference is entirely phrasing, order and gamaka. ":""}</div>
+ <div class="box w"><b>Feel shift:</b> ${Bq.name}: ${Bq.feel}<br>${A.name}: ${A.feel}<br><small>Same notes can feel different: ordering, vakra phrases and gamakas carry the mood. ${A.tip}</small></div>
+ <h3>Closest to ${A.name}</h3><div class=row>${sim.map(([x,j])=>`<button data-b="${x.id}">${x.name} · ${Math.round(j*100)}%</button>`).join("")}</div>`}
+$("compare").onchange=e=>{if(e.target.id=="ca"){cur=ragas[+e.target.value];cmpB=null;drawList()}if(e.target.id=="cb")cmpB=ragas[+e.target.value];compare()};
+$("compare").onclick=e=>{const b=e.target.closest("[data-b]");if(b){cmpB=ragas[+b.dataset.b];compare();return}
+ if(e.target.id=="cp"){const o=cur;cur=cmpB;const d=playSeq(toSeq([...cmpB.aro,...cmpB.ava.slice(1)],1,1),60,false);cur=o;setTimeout(()=>playSeq(toSeq([...o.aro,...o.ava.slice(1)],1,1),60,$("gm").checked),(d+.6)*1000)}};
