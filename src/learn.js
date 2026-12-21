@@ -78,7 +78,7 @@ function renderDetail() {
   const link = query => "https://www.youtube.com/results?search_query="+encodeURIComponent(r.name+" "+query);
   $("detail").innerHTML = `<label>Raga <select id="detailChoice">${ragaOptions()}</select></label><small>${r.mk ? chakras[Math.floor(r.id/6)]+" chakra · Melakarta "+r.mk : "Janya of "+parentOf(r).name}</small><h2 id="ragaTitle">${r.name}</h2>
     <div class="columns"><section><h3>Swara study</h3><p>Arohana · ascent</p>${r.aro.map(t=>sw(r,t)).join(" ")}<p>Avarohana · descent</p>${r.ava.map(t=>sw(r,t)).join(" ")}
-    <div class="row"><button data-play="aro">▶ Ascent</button><button data-play="ava">▶ Descent</button><label>BPM <input id="lb" type="number" min="36" max="160" value="${tempo(r)}"></label></div><p>Synth reference · ${r.tip}</p></section>
+    <div class="row"><button data-play="aro">▶ Ascent</button><button data-play="ava">▶ Descent</button><label>BPM <input id="lb" type="number" min="36" max="160" value="${tempo(r)}"></label></div><p>${r.tip}</p></section>
     <section><h3>Keyboard study</h3>${keyboard(r)}<p>Sa = ${pitchNames[$("key").selectedIndex]} · ${r.aro.map(t=>pitchNames[(P(t)+$("key").selectedIndex)%12]).join(" · ")}</p></section></div>
     <h3>${r.mk?'Janya ragas':'Parent melakarta'}</h3>
     <div class="row">${(r.mk ? ragas.filter(child=>child.par===r.mk) : [parentOf(r)]).map(family=>`<button data-open="${family.id}">${family.name}</button>`).join("") || "No catalogued children yet."}</div>
@@ -92,7 +92,7 @@ function renderDetail() {
     const b = e.target.closest("button"); if(!b) return;
     const bpm = Math.min(160,Math.max(36,+$("lb").value || 72));
     if(b.dataset.open!==undefined) openRaga(+b.dataset.open);
-    if(b.dataset.note!==undefined) note(+b.dataset.note,ctx().currentTime+.03,1,$("gm").checked && r.gm[b.dataset.swara]);
+    if(b.dataset.note!==undefined) note(+b.dataset.note,ctx().currentTime+.03,1,$("gm").checked && r.gm[b.dataset.swara],null,b.dataset.swara);
     if(b.dataset.play) playSeq(toSeq(r[b.dataset.play]),bpm,$("gm").checked);
     if(b.dataset.root) {
       const shift = shifts.find(s=>s.root===+b.dataset.root);

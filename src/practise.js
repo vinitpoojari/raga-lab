@@ -26,16 +26,38 @@ function practise(){const r=cur;drills=mkDrills(r);if(sel>=drills.length)sel=0;
  $("practise").innerHTML=`<h2>${r.name}: practise</h2><div class=meta>Tempo and drills follow the raga's feel${Object.keys(r.gm).length>=2?" (gamaka-heavy: slower, more sustain)":""}.</div>
  <div class=row><label>Tempo <input type=range id=pb min=36 max=120 value=${tempo(r)}> <span id=pbv>${tempo(r)}</span> bpm</label>
  <label>Mode <select id=pm><option value=cr>Listen, then sing it back</option><option value=free>Just show my pitch</option></select></label></div>
- ${drills.map((x,i)=>`${i===3?"<h3>Gnanamrutha Bodhini</h3><p>Raga-based foundation studies · Sarali, Jantai and Dhattu-style patterns</p>":""}<div class="ex ${i==sel?"sel":""}" data-i="${i}"><div><b>${x.n}</b><p>${x.w}</p></div><button data-pick="${i}">Select</button></div>`).join("")}
- <h3>${drills[sel].n} · notation</h3><div class=steps id=steps></div>${drills[sel].random?"<button id=shuffle>New interval pattern</button>":""}
+ <div class="drill-tabs" role="tablist" aria-label="Practice drills">
+ ${drills.map((drill,i)=>`<button role="tab" id="drill-tab-${i}" aria-controls="drill-panel" aria-selected="${i===sel}" tabindex="${i===sel?0:-1}" data-pick="${i}">${drill.n}</button>`).join("")}</div>
+ <section id="drill-panel" role="tabpanel" aria-labelledby="drill-tab-${sel}">
+ ${sel>=3 && sel<=7?"<div class=meta>Gnanamrutha Bodhini · Foundation studies</div>":""}
+ <h3>${drills[sel].n}</h3><p>${drills[sel].w}</p><div class=steps id=steps></div>${drills[sel].random?"<button id=shuffle>New interval pattern</button>":""}
  <div class=row><button class=pri id=go>Start</button><button id=stop>Stop</button><button id=hear>Hear drill only</button></div>
  <div class=live id=lv>–</div><div class=meter><i id=mk></i></div><div id=cents style="color:var(--mu);font-size:13px">Use headphones so the mic doesn't hear the reference. Needle in the centre = in tune.</div>
- <div id=res></div>`;
+ <div id=res></div></section>`;
  $("practise").insertAdjacentHTML("afterbegin", `<label>Practice raga <select id="practiceRaga">${ragaOptions()}</select></label>`);
  $("practiceRaga").onchange = e => {cur = ragas[+e.target.value]; render();};
  $("pb").oninput=()=>$("pbv").textContent=$("pb").value;steps()}
 function steps(sc){const s=drills[sel].s;$("steps").innerHTML=s.map((x,i)=>{const v=sc?sc[i]:null;return`<span class=st id=s${i} style="${v!=null?`background:${v>.6?"var(--ok)":v>.3?"var(--ac2)":"var(--bad)"};color:#fff`:""}">${x.nm}${x.p>=12?"′":""}</span>`}).join("")}
-$("practise").onclick=e=>{const p=e.target.closest("[data-pick]");if(p){sel=+p.dataset.pick;stopCheck();practise();return}
+function selectDrill(index) {
+ const bpm=$("pb").value, mode=$("pm").value;
+ stopCheck();
+ sel=index;
+ practise();
+ $("pb").value=bpm;
+ $("pbv").textContent=bpm;
+ $("pm").value=mode;
+ $("drill-tab-"+sel).focus({preventScroll:true});
+ $("drill-tab-"+sel).scrollIntoView({block:"nearest",inline:"nearest"});
+}
+$("practise").onkeydown=e=>{
+ if(!e.target.matches("[data-pick]")) return;
+ const count=drills.length;
+ const targets={ArrowRight:(sel+1)%count,ArrowLeft:(sel+count-1)%count,Home:0,End:count-1};
+ if(!(e.key in targets)) return;
+ e.preventDefault();
+ selectDrill(targets[e.key]);
+};
+$("practise").onclick=e=>{const p=e.target.closest("[data-pick]");if(p){selectDrill(+p.dataset.pick);return}
  if(e.target.id=="shuffle"){stopCheck();drills[sel].s=intervalDrill(cur);steps();$("res").textContent="";return}
  if(e.target.id=="go")startCheck();if(e.target.id=="stop")stopCheck();if(e.target.id=="hear"){stopCheck();previewDrill()}};
 let previewFrame=0, previewNotes=[];
@@ -43,7 +65,7 @@ function previewDrill(){
  const a=ctx(),seq=drills[sel].s,beat=60/+$("pb").value,start=a.currentTime+.1;
  let elapsed=0,previous=null;
  const ends=seq.map(step=>{
-   previewNotes.push(note(step.p,start+elapsed,step.b*beat*.97,$("gm").checked&&cur.gm[step.nm],previous));
+   previewNotes.push(note(step.p,start+elapsed,step.b*beat*.97,$("gm").checked&&cur.gm[step.nm],previous,step.nm));
    previous=step.p;elapsed+=step.b*beat;return elapsed;
  });
  const chips=Array.from($("steps").children);

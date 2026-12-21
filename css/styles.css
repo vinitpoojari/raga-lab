@@ -33,3 +33,8 @@ table { width:100%; border-collapse:collapse } td,th { border:1px solid var(--ln
 .keyboard [data-pitch]:focus rect { stroke:#36717d;stroke-width:3 }
 .gestureHand .palm { fill:url(#skin) } .gestureHand .hand { filter:drop-shadow(2px 4px 2px #60472d55); transform:perspective(360px) translateY(-4px) rotateX(23deg) rotateZ(-8deg) }
 #motionCue { margin:.4em auto;max-width:28ch } #steps .cur { background:#71372e!important;color:white!important;outline:2px solid #71372e;outline-offset:1px }
+
+.drill-tabs { display:flex; gap:4px; overflow-x:auto; margin:16px 0 12px; padding:4px 2px; border-bottom:1px solid var(--mu) }
+.drill-tabs button { flex:none; border:0; background:transparent }
+.drill-tabs button[aria-selected="true"] { color:var(--ac); box-shadow:inset 0 -3px var(--ac); font-weight:bold }
+@media (min-width:780px) { .drill-tabs { flex-wrap:wrap } }

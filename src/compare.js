@@ -14,4 +14,4 @@ function compare(){const A=cur;if(!cmpB)cmpB=parentOf(A)||ragas.find(r=>r.name==
  <h3>Closest to ${A.name}</h3><div class=row>${sim.map(([x,j])=>`<button data-b="${x.id}">${x.name} · ${Math.round(j*100)}%</button>`).join("")}</div>`}
 $("compare").onchange=e=>{if(e.target.id=="ca"){cur=ragas[+e.target.value];cmpB=null;drawList()}if(e.target.id=="cb")cmpB=ragas[+e.target.value];compare()};
 $("compare").onclick=e=>{const b=e.target.closest("[data-b]");if(b){cmpB=ragas[+b.dataset.b];compare();return}
- if(e.target.id=="cp"){const o=cur;cur=cmpB;const d=playSeq(toSeq([...cmpB.aro,...cmpB.ava.slice(1)],1,1),60,false);cur=o;setTimeout(()=>playSeq(toSeq([...o.aro,...o.ava.slice(1)],1,1),60,$("gm").checked),(d+.6)*1000)}};
+ if(e.target.id=="cp"){const o=cur;cur=cmpB;const d=playSeq(toSeq([...cmpB.aro,...cmpB.ava.slice(1)],1,1),60,false);cur=o;comparisonTimer=setTimeout(()=>playSeq(toSeq([...o.aro,...o.ava.slice(1)],1,1),60,$("gm").checked),(d+.6)*1000)}};
