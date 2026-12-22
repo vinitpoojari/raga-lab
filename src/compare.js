@@ -19,4 +19,10 @@ function compare(){const A=cur;if(!cmpB)cmpB=parentOf(A)||ragas.find(r=>r.name==
 }
 $("compare").onchange=e=>{if(e.target.id=="ca"){cur=ragas[+e.target.value];drawList()}if(e.target.id=="cb")cmpB=ragas[+e.target.value];compare()};
 $("compare").onclick=e=>{const b=e.target.closest("[data-b]");if(b){cmpB=ragas[+b.dataset.b];compare();return}
- if(e.target.id=="cp"){const o=cur;cur=cmpB;const d=playSeq(toSeq([...cmpB.aro,...cmpB.ava.slice(1)],1,1),60,false);cur=o;comparisonTimer=setTimeout(()=>playSeq(toSeq([...o.aro,...o.ava.slice(1)],1,1),60,$("gm").checked),(d+.6)*1000)}};
+ if (e.target.id === "cp") {
+   const scale = raga => toSeq([...raga.aro, ...raga.ava.slice(1)], 1, 1);
+   const known = scale(cmpB);
+   const duration = playSeq(scale(cur), 60, $("gm").checked);
+   comparisonTimer = setTimeout(() => playSeq(known, 60, false), (duration + .6) * 1000);
+ }
+};
