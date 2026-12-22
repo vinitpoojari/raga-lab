@@ -8,16 +8,17 @@ document.querySelector(".tabs").onclick = event => {
   if (!button) return;
   tab = button.dataset.t;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("act", b === button));
-  ["learn","practise","rhythm","builder","compare"].forEach(id => $(id).hidden = id !== tab);
+  ["learn","practise","rhythm","builder","compare","galaxy"].forEach(id => $(id).hidden = id !== tab);
   render();
 };
 const sw = (r,t) => `<button class="chip ${r.gm[B(t)] ? "g" : ""}" data-note="${P(t)}" data-swara="${B(t)}">${t}</button>`;
 function render() {
   stopCheck();
   stopTala();
-  $("controlsHome").hidden = tab === "learn" || tab === "rhythm";
+  $("controlsHome").hidden = tab === "learn" || tab === "rhythm" || tab === "galaxy";
+  if ($("clusterDialog").open) { compare(); return; }
   if ($("folio").open) { renderDetail(); return; }
-  ({learn,practise,rhythm,builder,compare})[tab]();
+  ({learn,practise,rhythm,builder,compare,galaxy})[tab]();
 }
 
 function searchableRaga(id) {
