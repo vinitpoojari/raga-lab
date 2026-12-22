@@ -21,9 +21,10 @@ function learn() {
   }).join("");
   const rings = chakras.map((name,i) => `<path class="ring" d="${sector(90,137,i*30,i*30+30)}"/>${dialLabel(115,i*30+15,name,12)}`).join("");
   $("learn").innerHTML = `<div class="atlas"><div class="plate"><svg viewBox="-306 -306 612 612" aria-label="72 melakartas arranged clockwise in twelve chakras"><circle r="300" class="rim"/>${wedges}${rings}<circle r="84" class="rim"/><text y="-6" font-size="26">Mēḷakarta</text><text y="20" font-size="13">rāga cakram</text></svg></div>
-    <div class="atlas-index"><small>THE RAGA ATLAS</small><h2>The melakarta<br>chakra.</h2><p>Follow the circle clockwise from the top. Each group of six shares its first four swaras.</p>
+    <div class="atlas-index"><label>Open a raga <select id="atlasChoice"><option value="">Choose from the index…</option>${ragaOptions().replace("selected","")}</select></label><small>THE RAGA ATLAS</small><h2>The melakarta<br>chakra.</h2><p>Follow the circle clockwise from the top. Each group of six shares its first four swaras.</p>
     <p id="dialHint">Hover over a spoke to read its name. Select it to listen.</p>
-    <label>Open a raga <select id="atlasChoice"><option value="">Choose from the index…</option>${ragaOptions().replace("selected","")}</select></label></div></div>`;
+    </div></div>`;
+  searchableRaga("atlasChoice");
   const hint = e => {const wedge=e.target.closest("[data-id]"); if(wedge) $("dialHint").textContent = wedge.getAttribute("aria-label") + " · " + chakras[Math.floor(+wedge.dataset.id/6)] + " chakra";};
   $("learn").onmouseover = hint;
   $("learn").onfocusin = hint;
@@ -44,8 +45,9 @@ $("folio").onclose = () => {
   $("controlsHome").append($("controls"));
   $("detail").replaceChildren();
   $("atlasChoice").value = "";
+  $("atlasChoice").previousElementSibling.querySelector("input").value = "";
 };
-function keyboard(r, selectable = false) {
+function keyboard(r, selectable = false, western = false) {
   const sa = $("key").selectedIndex;
   const whites = [0,2,4,5,7,9,11];
   let whiteCount = 0;
@@ -58,7 +60,8 @@ function keyboard(r, selectable = false) {
     const white = whites.includes(pc);
     const x = whiteCount*40 - (white ? 0 : 12);
     const attrs = selectable && relative>=0 && relative<=12 ? `data-pitch="${relative}" tabindex="0" role="button" aria-label="${label}${relative%12===0?' · Sa':''}" aria-pressed="${active}"` : "";
-    const key = `<g ${attrs}><rect x="${x}" width="${white?40:24}" height="${white?144:91}" class="${white?'ivory':'ebony'}"/><text x="${x+(white?20:12)}" y="${white?120:77}" class="${white?'ink':'chalk'}">${label}</text></g>`;
+    const noteName = western && active ? `<text x="${x+(white?20:12)}" y="${white?104:57}" class="${white?"ink":"chalk"}">${pitchNames[pc]}</text>` : "";
+    const key = `<g ${attrs}><rect x="${x}" width="${white?40:24}" height="${white?144:91}" class="${white?'ivory':'ebony'}"/>${noteName}<text x="${x+(white?20:12)}" y="${white?120:77}" class="${white?'ink':'chalk'}">${label}</text></g>`;
     (white ? light : dark).push(key);
     if(white) whiteCount++;
   }
@@ -87,6 +90,7 @@ function renderDetail() {
     ${shifts.map(s=>`<div class="entry"><button data-root="${s.root}">▶ ${pname(r,s.root)} as Sa</button><span>${s.matches.map(m=>`<button class="link" data-open="${m.id}">${m.name}</button>`).join(" · ")}</span></div>`).join("") || "<p>No matching shift in this catalogue.</p>"}
     <h3>Listening shelf</h3>${videos.map(([name,id])=>`<div class="entry"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}">${name.replaceAll("&","&amp;").replaceAll("<","&lt;")} ↗</a></div>`).join("")}<a href="${link("Carnatic kriti vocal")}" target="_blank" rel="noopener">Find more performances on YouTube ↗</a>
     <details><summary>Film music</summary><a href="${link("film songs")}" target="_blank" rel="noopener">Search for film interpretations ↗</a></details>`;
+  searchableRaga("detailChoice");
   $("detailChoice").onchange = e => openRaga(+e.target.value);
   $("detail").onclick = e => {
     const b = e.target.closest("button"); if(!b) return;

@@ -38,3 +38,12 @@ table { width:100%; border-collapse:collapse } td,th { border:1px solid var(--ln
 .drill-tabs button { flex:none; border:0; background:transparent }
 .drill-tabs button[aria-selected="true"] { color:var(--ac); box-shadow:inset 0 -3px var(--ac); font-weight:bold }
 @media (min-width:780px) { .drill-tabs { flex-wrap:wrap } }
+
+.raga-search { position:relative; display:inline-block; max-width:100% }
+.raga-search input { width:100%; padding:8px 12px; background:var(--sf); border:1px solid var(--ln); border-radius:4px }
+.raga-search [role=listbox] { position:absolute; z-index:10; inset:100% 0 auto; max-height:min(260px,40vh); overflow:auto; background:var(--sf); border:1px solid var(--ln); box-shadow:0 8px 20px #0002 }
+.raga-search [role=option] { display:block; padding:7px 10px; cursor:pointer }
+.raga-search [role=option]:hover,.raga-search [aria-selected=true] { background:var(--ac); color:white }
+.atlas-index .raga-search { display:block; margin:8px 0 24px }
+.comparison-keys { margin:18px 0 }
+@media(max-width:720px){.atlas-index{grid-row:1}}

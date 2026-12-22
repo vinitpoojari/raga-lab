@@ -35,6 +35,7 @@ function practise(){const r=cur;drills=mkDrills(r);if(sel>=drills.length)sel=0;
  <div class=live id=lv>–</div><div class=meter><i id=mk></i></div><div id=cents style="color:var(--mu);font-size:13px">Use headphones so the mic doesn't hear the reference. Needle in the centre = in tune.</div>
  <div id=res></div></section>`;
  $("practise").insertAdjacentHTML("afterbegin", `<label>Practice raga <select id="practiceRaga">${ragaOptions()}</select></label>`);
+ searchableRaga("practiceRaga");
  $("practiceRaga").onchange = e => {cur = ragas[+e.target.value]; render();};
  $("pb").oninput=()=>$("pbv").textContent=$("pb").value;steps()}
 function steps(sc){const s=drills[sel].s;$("steps").innerHTML=s.map((x,i)=>{const v=sc?sc[i]:null;return`<span class=st id=s${i} style="${v!=null?`background:${v>.6?"var(--ok)":v>.3?"var(--ac2)":"var(--bad)"};color:#fff`:""}">${x.nm}${x.p>=12?"′":""}</span>`}).join("")}
