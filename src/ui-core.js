@@ -1,4 +1,4 @@
-const ragaOptions = () => ragas.map(r => `<option value="${r.id}" ${r === cur ? "selected" : ""}>${r.mk ? r.mk + ". " : ""}${r.name}</option>`).join("");
+const ragaOptions = () => ragas.map(r => `<option value="${r.id}" ${r === cur ? "selected" : ""}>${r.mk ? r.mk + ". " : ""}${r.name}${r.matched === false ? " · unconfirmed" : ""}</option>`).join("");
 function drawList() {
   const select = $("practiceRaga");
   if (select) select.value = cur.id;
@@ -8,17 +8,19 @@ document.querySelector(".tabs").onclick = event => {
   if (!button) return;
   tab = button.dataset.t;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("act", b === button));
-  ["learn","practise","rhythm","builder","compare","galaxy"].forEach(id => $(id).hidden = id !== tab);
+  ["learn","ear","practise","rhythm","builder","compare","galaxy"].forEach(id => $(id).hidden = id !== tab);
   render();
 };
 const sw = (r,t) => `<button class="chip ${r.gm[B(t)] ? "g" : ""}" data-note="${P(t)}" data-swara="${B(t)}">${t}</button>`;
 function render() {
+  ear.stop();
+  for (const id of ["sound","gm"]) $(id).closest("label").hidden = tab === "ear";
   stopCheck();
   stopTala();
   $("controlsHome").hidden = tab === "learn" || tab === "rhythm" || tab === "galaxy";
   if ($("clusterDialog").open) { compare(); return; }
   if ($("folio").open) { renderDetail(); return; }
-  ({learn,practise,rhythm,builder,compare,galaxy})[tab]();
+  ({learn,ear,practise,rhythm,builder,compare,galaxy})[tab]();
 }
 
 function searchableRaga(id) {

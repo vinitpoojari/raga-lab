@@ -30,7 +30,7 @@ function builder() {
   $("clearScale").onclick=()=>{builderNotes.clear();builderNotes.add(0);builder();};
   $("hearScale").onclick=()=>playSeq([...pitches,12].map(p=>({p,b:1,nm:""})),80,false);
   $("identify").onclick=()=>{
-    const matches=ragas.filter(r=>r.ps.size===pitches.length && pitches.every(p=>r.ps.has(p)));
-    $("candidates").innerHTML=matches.length ? `<h3>Matching scales</h3><p>These use exactly your selected keys. Compare ascent, descent and gamakas to distinguish ragas that share notes.</p><div class="row">${matches.map(r=>`<button data-match="${r.id}">${r.name} · ${r.mk?'Melakarta '+r.mk:'Janya of '+parentOf(r).name}</button>`).join("")}</div>` : "<p>No exact match in this atlas. Check Sa, then add or remove a note and run again.</p>";
+    const matches=ragas.filter(r=>r.matched !== false && r.ps.size===pitches.length && pitches.every(p=>r.ps.has(p)));
+    $("candidates").innerHTML=matches.length ? `<h3>Matching scales</h3><p>Excluding unconfirmed additions. These use exactly your selected keys. Compare ascent, descent and gamakas to distinguish ragas that share notes.</p><div class="row">${matches.map(r=>`<button data-match="${r.id}">${r.name} · ${r.mk?'Melakarta '+r.mk:'Janya of '+parentOf(r).name}</button>`).join("")}</div>` : "<p>No exact match in this atlas. Check Sa, then add or remove a note and run again.</p>";
   };
 }

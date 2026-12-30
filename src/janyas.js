@@ -253,11 +253,11 @@ const familyScales = [
 ];
 const nameKey = name => name.normalize("NFD").replace(/\p{M}/gu,"").replace(/[^a-z]/gi,"").toLowerCase();
 const indexedNames = new Set(ragas.map(r => nameKey(r.name)));
-for (const [par, name, ascent, descent] of familyScales) {
+for (const [par, name, ascent, descent, matched, spelling] of [...familyScales, ...karnatikScales]) {
   if (indexedNames.has(nameKey(name))) continue;
   indexedNames.add(nameKey(name));
   const aro = ascent.split(" "), ava = descent.split(" ");
-  ragas.push({id:ragas.length, name, par, aro, ava, type:"Janya", gm:{}, g:"",
+  ragas.push({id:ragas.length, name, par, aro, ava, matched, spelling, type:"Janya", gm:{}, g:"",
     ps:new Set([...aro,...ava].map(t=>P(t)%12)), feel:"Listen for the contour in both directions.",
     tip:"Compare the ascent and descent. Follow the written order, including any returning notes."});
 }

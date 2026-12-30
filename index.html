@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Raga Lab · Carnatic atlas</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><div class="wrap"><header><h1>Raga Lab<span> / Carnatic music</span></h1>
-<nav class="tabs" aria-label="Learning spaces"><button data-t="learn" class="act">Raga atlas</button><button data-t="practise">Practice ground</button><button data-t="rhythm">Rhythm & konnakol</button><button data-t="builder">Keyboard builder</button><button data-t="compare">Compare</button><button data-t="galaxy">Raga galaxy</button></nav></header>
+<nav class="tabs" aria-label="Learning spaces"><button data-t="learn" class="act">Raga atlas</button><button data-t="ear">Ear training</button><button data-t="practise">Practice ground</button><button data-t="rhythm">Rhythm & konnakol</button><button data-t="builder">Keyboard builder</button><button data-t="compare">Compare</button><button data-t="galaxy">Raga galaxy</button></nav></header>
 <div id="controlsHome"><div id="controls" class="bar"><label>Sound <select id="sound"><option value="synth">Synth</option><option value="voice" selected>Female Vocal</option></select></label><span role="status" id="soundStatus"></span><label>Sa <select id="key"></select></label><label>Octave <select id="oct"><option value="1">Low</option><option value="2" selected>Mid</option><option value="4">High</option></select></label><label><input type="checkbox" id="gm" checked> Gamaka</label><button id="drone">Drone: off</button></div></div>
-<main><section id="learn"></section><section id="practise" hidden></section><section id="rhythm" hidden></section><section id="builder" hidden></section><section id="compare" hidden></section><section id="galaxy" hidden></section></main>
+<main><section id="learn"></section><section id="ear" hidden></section><section id="practise" hidden></section><section id="rhythm" hidden></section><section id="builder" hidden></section><section id="compare" hidden></section><section id="galaxy" hidden></section></main>
 <dialog id="clusterDialog" aria-labelledby="clusterTitle"><button id="backGalaxy">← Back to galaxy</button><div id="clusterControls"></div></dialog>
 <dialog id="folio" aria-labelledby="ragaTitle"><button id="closeFolio">← Back to atlas</button><div id="detailControls"></div><div id="detail"></div></dialog></div>
 <script src="src/data.js"></script>
+<script src="src/karnatik.js"></script>
 <script src="src/janyas.js"></script>
 <script src="src/builder.js"></script>
 <script src="src/sampler/swaras.js"></script>
@@ -19,4 +20,5 @@
 <script src="src/rhythm.js"></script>
 <script src="src/compare.js"></script>
 <script src="src/galaxy.js"></script>
+<script src="src/ear.js"></script>
 <script src="src/main.js"></script></body></html>

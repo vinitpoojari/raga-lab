@@ -71,12 +71,19 @@ function shiftMatches(r) {
   const pitches = [...r.ps].sort((a,b)=>a-b);
   return pitches.slice(1).map(root => {
     const intervals = pitches.map(p=>(p-root+12)%12).sort((a,b)=>a-b);
-    const matches = ragas.filter(other=>other.ps.size===intervals.length && intervals.every(p=>other.ps.has(p)));
+    const matches = ragas.filter(other=>other.matched !== false && other.ps.size===intervals.length && intervals.every(p=>other.ps.has(p)));
     return {root,intervals,matches};
   }).filter(shift=>shift.matches.length);
 }
 function renderDetail() {
   const r = cur, shifts = shiftMatches(r);
+  const children = r.mk ? ragas.filter(child => child.par === r.mk)
+    .sort((a,b) => a.name.localeCompare(b.name)) : [parentOf(r)];
+  const familyButtons = list => list.map(item =>
+    `<button data-open="${item.id}">${item.name}</button>`).join("");
+  const additional = children.filter(item => item.matched === false);
+  const source = `<a href="https://www.karnatik.com/janyalist2.shtml#${r.mk || r.par}" target="_blank" rel="noopener">Karnatik ↗</a>`;
+  const wiki = '<a href="https://en.wikipedia.org/wiki/List_of_Janya_ragas" target="_blank" rel="noopener">Wikipedia ↗</a>';
   const videos = recordings[r.name] || [];
   const link = query => "https://www.youtube.com/results?search_query="+encodeURIComponent(r.name+" "+query);
   $("detail").innerHTML = `<label>Raga <select id="detailChoice">${ragaOptions()}</select></label><small>${r.mk ? chakras[Math.floor(r.id/6)]+" chakra · Melakarta "+r.mk : "Janya of "+parentOf(r).name}</small><h2 id="ragaTitle">${r.name}</h2>
@@ -84,9 +91,11 @@ function renderDetail() {
     <div class="row"><button data-play="aro">▶ Ascent</button><button data-play="ava">▶ Descent</button><label>BPM <input id="lb" type="number" min="36" max="160" value="${tempo(r)}"></label></div><p>${r.tip}</p></section>
     <section><h3>Keyboard study</h3>${keyboard(r)}<p>Sa = ${pitchNames[$("key").selectedIndex]} · ${r.aro.map(t=>pitchNames[(P(t)+$("key").selectedIndex)%12]).join(" · ")}</p></section></div>
     <h3>${r.mk?'Janya ragas':'Parent melakarta'}</h3>
-    <div class="row">${(r.mk ? ragas.filter(child=>child.par===r.mk) : [parentOf(r)]).map(family=>`<button data-open="${family.id}">${family.name}</button>`).join("") || "No catalogued children yet."}</div>
-    ${r.mk?'<p>Selected examples. Parent assignments can vary by tradition. <a href="https://en.wikipedia.org/wiki/List_of_Janya_ragas" target="_blank" rel="noopener">Scale index ↗</a></p>':''}
-    <h3>Grahabhedam</h3><p>Keep the pitches; hear a different swara as Sa. These are exact pitch-set matches across the atlas, not guarantees of identical phrasing.</p>
+    <div class="row">${familyButtons(children.filter(item => item.matched !== false))}</div>
+    ${additional.length ? `<details><summary>Karnatik only · ${additional.length} more (unconfirmed)</summary><div class="row">${familyButtons(additional)}</div></details>` : ""}
+    ${r.mk ? `<p>Selected forms from ${source} and ${wiki}. Parent assignments and scales can vary by tradition.</p>` :
+      r.spelling ? `<p>${source} · ${r.spelling}. ${r.matched ? `Parent and both scales also match ${wiki}. The indexes may share sources.` : "Single-source form. Parent and scales not independently confirmed."}</p>` : ""}
+    <h3>Grahabhedam</h3><p>Keep the pitches; hear a different swara as Sa. These are exact pitch-set matches within the atlas (excluding unconfirmed additions), not guarantees of identical phrasing.</p>
     ${shifts.map(s=>`<div class="entry"><button data-root="${s.root}">▶ ${pname(r,s.root)} as Sa</button><span>${s.matches.map(m=>`<button class="link" data-open="${m.id}">${m.name}</button>`).join(" · ")}</span></div>`).join("") || "<p>No matching shift in this catalogue.</p>"}
     <h3>Listening shelf</h3>${videos.map(([name,id])=>`<div class="entry"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}">${name.replaceAll("&","&amp;").replaceAll("<","&lt;")} ↗</a></div>`).join("")}<a href="${link("Carnatic kriti vocal")}" target="_blank" rel="noopener">Find more performances on YouTube ↗</a>
     <details><summary>Film music</summary><a href="${link("film songs")}" target="_blank" rel="noopener">Search for film interpretations ↗</a></details>`;
